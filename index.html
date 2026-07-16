@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Prob: Mahir Probability</title>
+    
+    <!-- GAYA CSS STANDALONE (100% OFFLINE Tanpa Tailwind CSS atau Library Eksternal) -->
+    <style>
+        /* Desain Dasar */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #11071a;
+            background-image: radial-gradient(circle at center, #230b36 0%, #0c040f 100%);
+            color: #e5e7eb;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        h1, h2, h3, .font-fantasy {
+            font-family: Georgia, 'Times New Roman', serif;
+        }
+
+        /* Header Area */
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+            width: 100%;
+            max-width: 896px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #c084fc, #f3e8ff, #fde047);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+        }
+
+        header p {
+            font-size: 1.125rem;
+            color: #ddd6fe;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        /* Map Container */
+        .map-container {
+            position: relative;
+            width: 100%;
+            max-width: 896px;
+            aspect-ratio: 4/3;
+            background-color: #210d30;
+            /* Dialihkan ke folder assets/images/ secara offline */
+            background-image: 
+                url('assets/images/47651.png'),
+                url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjeFvGovgIoVJQcYTIzHrYHxPX_VQryqPNCHSlI5bmLOIx-kQSxhcZZBcity-FpR_YBlOtjDjDQGr7ToaToyqJ_UDs7Ac_pt8Aor-E1CLRuarQ74mcRhocsWWt3iY6aQ65TzImNbQmjUPbvJ4bjwlgscBPFNJY6Hf1-E39tjZg9gEhi-jRNndk81k725I4/s1376/47651.png'),
+                radial-gradient(circle at center, #2e0f45 0%, #150621 100%);
+            background-size: cover;
+            background-position: center;
+            border: 4px solid #8b5cf6;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.4), inset 0 0 50px rgba(0,0,0,0.8);
+            border-radius: 20px;
+            transition: background-image 0.5s ease-in-out;
+        }
+
+        @media (min-width: 768px) {
+            .map-container {
+                aspect-ratio: 16/9;
+            }
+            header h1 {
+                font-size: 3.75rem;
+            }
+        }
+
+        /* SVG Paths */
+        .path-line {
+            stroke-dasharray: 10, 10;
+            animation: dash-unlocked 1s linear infinite;
+            stroke: #22c55e;
+            filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.9));
+        }
+        
+        .path-line-locked {
+            stroke-dasharray: 8, 8;
+            opacity: 0.45;
+            stroke: #a78bfa;
+            animation: dash-locked 3s linear infinite;
+        }
+
+        @keyframes dash-unlocked {
+            to { stroke-dashoffset: -20; }
+        }
+
+        @keyframes dash-locked {
+            to { stroke-dashoffset: -16; }
+        }
+
+        /* Node Buttons */
+        .node-btn {
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            z-index: 10;
+            cursor: pointer;
+            border: 4px solid transparent;
+            transition: all 0.3s ease;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        @media (min-width: 768px) {
+            .node-btn {
+                width: 80px;
+                height: 80px;
+            }
+        }
+        
+        .node-btn:hover:not(:disabled) {
+            transform: translate(-50%, -50%) scale(1.15) translateY(-5px);
+            filter: drop-shadow(0 0 15px rgba(139, 92, 246, 0.8));
+        }
+
+        .node-btn:disabled {
+            filter: grayscale(100%) opacity(0.5);
+            cursor: not-allowed;
+        }
+
+        .node-active {
+            animation: pulse-magic 2s infinite;
+        }
+
+        @keyframes pulse-magic {
+            0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); transform: translate(-50%, -50%) scale(1); }
+            50% { box-shadow: 0 0 20px 10px rgba(139, 92, 246, 0.3); transform: translate(-50%, -50%) scale(1.05); }
+            100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Node Colors */
+        #node-1 { background-color: #059669; border-color: #6ee7b7; }
+        #node-2 { background-color: #2563eb; border-color: #93c5fd; }
+        #node-3 { background-color: #ea580c; border-color: #fdba74; }
+        #node-4 { background-color: #dc2626; border-color: #fca5a5; }
+        #node-5 { background-color: #eab308; border-color: #fef08a; }
+        #node-6 { background-color: #9333ea; border-color: #c084fc; }
+
+        .node-label {
+            position: absolute;
+            bottom: -32px;
+            white-space: nowrap;
+            font-family: Georgia, serif;
+            font-size: 0.875rem;
+            font-weight: bold;
+            color: white;
+            background-color: rgba(0,0,0,0.7);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* Modal Overlay & Box */
+        #modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0,0,0,0.85);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .modal-parchment {
+            background-color: #fdf5e6;
+            background-image: linear-gradient(rgba(253, 245, 230, 0.92), rgba(253, 245, 230, 0.92)), url('data:image/svg+xml;utf8,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.15"/></svg>');
+            color: #3e3222;
+            border: 8px solid #8b5cf6;
+            border-image: linear-gradient(45deg, #6d28d9, #8b5cf6, #c4b5fd) 1;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            width: 100%;
+            max-width: 768px;
+            max-height: 90vh;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            color: #3e3222;
+            background-color: #f0e6d2;
+            border: none;
+            border-radius: 50%;
+            padding: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            z-index: 60;
+        }
+
+        .close-btn:hover {
+            color: #dc2626;
+            background-color: #e5d5b8;
+        }
+
+        .modal-content {
+            padding: 24px;
+            overflow-y: auto;
+            flex-grow: 1;
+            font-size: 1.125rem;
+            line-height: 1.6;
+        }
+
+        @media (min-width: 768px) {
+            .modal-content {
+                padding: 32px;
+            }
+        }
+
+        .modal-footer {
+            padding: 16px;
+            background-color: rgba(240, 230, 210, 0.8);
+            border-top: 1px solid rgba(92, 77, 60, 0.2);
+            display: flex;
+            justify-content: flex-end;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Buttons & Badges */
+        .btn-primary {
+            background-color: #8b5cf6;
+            color: white;
+            font-weight: bold;
+            padding: 12px 32px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.125rem;
+            transition: background 0.2s, transform 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            .btn-primary {
+                width: auto;
+            }
+        }
+
+        .btn-primary:hover {
+            background-color: #6d28d9;
+            transform: translateY(-2px);
+        }
+
+        /* Kitab Sakti Layouts */
+        .formula-box {
+            background-color: rgba(139, 92, 246, 0.1);
+            border: 2px solid #8b5cf6;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .demo-box {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: rgba(255, 255, 255, 0.5);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .example-box {
+            background-color: rgba(255, 255, 255, 0.5);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(92, 77, 60, 0.1);
+            font-size: 0.875rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .dice-box {
+            display: inline-flex; justify-content: center; align-items: center;
+            width: 40px; height: 40px; background: white; border: 2px solid #333; 
+            border-radius: 8px; font-weight: bold; font-size: 1.2rem; margin: 0 5px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .coin-box {
+            display: inline-flex; justify-content: center; align-items: center;
+            width: 40px; height: 40px; background: gold; border: 2px solid #b8860b; 
+            border-radius: 50%; font-weight: bold; font-size: 1.2rem; margin: 0 5px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Latihan & Ujian Layouts */
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 16px;
+            background-color: rgba(255, 255, 255, 0.6);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover {
+            background-color: #8b5cf6;
+            color: white;
+            border-color: #6d28d9;
+        }
+
+        .feedback-box {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 6px;
+            border-left: 4px solid;
+        }
+
+        .feedback-success {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .feedback-error {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
+        /* Ujian Radio Layout */
+        .exam-question-card {
+            background-color: rgba(255, 255, 255, 0.5);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(92, 77, 60, 0.1);
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .exam-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .exam-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .exam-label {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: white;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .exam-label.checked {
+            background-color: rgba(139, 92, 246, 0.2);
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 2px #8b5cf6;
+        }
+
+        .radio-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #999;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .exam-label.checked .radio-dot {
+            border-color: #8b5cf6;
+            background-color: #8b5cf6;
+            color: white;
+        }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #11071a;
+            transition: opacity 1s;
+            padding: 16px;
+        }
+
+        .splash-container {
+            position: relative;
+            width: 100%;
+            max-width: 896px;
+            aspect-ratio: 16/9;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid #8b5cf6;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .splash-bg {
+            position: absolute;
+            inset: -4px; /* Diperluas sedikit untuk menyembunyikan tepi efek blur */
+            background-color: #210d30;
+            /* Dialihkan ke folder assets/images/ secara offline */
+            background-image: 
+                url('assets/images/47651.png'),
+                url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjeFvGovgIoVJQcYTIzHrYHxPX_VQryqPNCHSlI5bmLOIx-kQSxhcZZBcity-FpR_YBlOtjDjDQGr7ToaToyqJ_UDs7Ac_pt8Aor-E1CLRuarQ74mcRhocsWWt3iY6aQ65TzImNbQmjUPbvJ4bjwlgscBPFNJY6Hf1-E39tjZg9gEhi-jRNndk81k725I4/s1376/47651.png'),
+                radial-gradient(circle at center, #2e0f45 0%, #150621 100%);
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.5s ease-in-out;
+            filter: blur(1px); /* Setara tingkat blur ~2% */
+        }
+
+        .splash-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0,0,0,0.15); /* Sedikit gelap agar teks tetap terbaca */
+        }
+
+        .splash-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 672px;
+            padding: 0 16px;
+        }
+
+        .splash-content h1 {
+            font-size: 2.5rem;
+            color: transparent;
+            background: linear-gradient(to right, #d8b4fe, #c4b5fd, #fef08a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(167, 139, 250, 0.8));
+            margin-bottom: 32px;
+            text-align: center;
+            animation: pulse 2s infinite;
+            letter-spacing: 0.05em;
+        }
+
+        @media (min-width: 768px) {
+            .splash-content h1 {
+                font-size: 4rem;
+            }
+        }
+
+        .loading-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 384px;
+        }
+
+        .bar-container {
+            width: 100%;
+            height: 16px;
+            background-color: #111827;
+            border-radius: 9999px;
+            overflow: hidden;
+            border: 2px solid rgba(167, 139, 250, 0.5);
+            margin-bottom: 12px;
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.4);
+        }
+
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(to right, #8b5cf6, #c4b5fd);
+            width: 0%;
+            transition: width 0.3s ease-out;
+        }
+
+        .loading-text {
+            color: #ddd6fe;
+            font-weight: bold;
+            letter-spacing: 0.1em;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .start-btn {
+            margin-top: 16px;
+            padding: 16px 40px;
+            background: linear-gradient(to right, #8b5cf6, #5b21b6);
+            color: white;
+            font-family: Georgia, serif;
+            font-size: 1.5rem;
+            border-radius: 9999px;
+            box-shadow: 0 0 40px rgba(139, 92, 246, 0.9);
+            border: 2px solid #ddd6fe;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Standalone Offline Fallback Math Fraction */
+        .math-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            font-size: 0.9em;
+            line-height: 1.1;
+            padding: 0 4px;
+        }
+        .math-fraction .numerator {
+            border-bottom: 1px solid currentColor;
+            padding-bottom: 2px;
+        }
+        .math-fraction .denominator {
+            padding-top: 2px;
+        }
+
+        /* Identity Node Profile CSS */
+        .profile-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border: 4px double #8b5cf6;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            max-width: 448px;
+            margin: 0 auto 24px auto;
+            transition: all 0.3s;
+        }
+
+        .profile-container:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-avatar {
+            position: relative;
+            width: 144px;
+            height: 144px;
+            margin: 0 auto 16px auto;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid #8b5cf6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.6);
+            background-color: #fdf5e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-info {
+            color: #3e3222;
+        }
+
+        .profile-info h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .profile-school {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #5c4d3c;
+            background-color: rgba(240, 230, 210, 0.5);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(92, 77, 60, 0.1);
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .badge-gemini {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 2px solid rgba(92, 77, 60, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-gemini p {
+            font-size: 0.875rem;
+            font-weight: bold;
+            color: #6d28d9;
+            background-color: rgba(167, 139, 250, 0.2);
+            padding: 8px 16px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* --- Memory Match Game CSS (Node 5: Harta Karun) --- */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+        @media (min-width: 768px) {
+            .memory-grid { gap: 16px; }
+        }
+        .memory-card {
+            aspect-ratio: 1 / 1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .memory-card:hover:not(.flipped):not(.matched) .memory-card-inner {
+            transform: translateY(-4px);
+        }
+        .memory-card.flipped .memory-card-inner,
+        .memory-card.matched .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-card-front, .memory-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            border: 2px solid;
+        }
+        /* Front Cover (Persegi Penutup dengan Gambar Khusus dari User) */
+        .memory-card-front {
+            background-color: #210d30;
+            border-color: #8b5cf6;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            /* Dialihkan ke folder assets/images/ secara offline */
+            background-image: 
+                url('assets/images/49584.png'),
+                url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiK6T5fffHhnI_L7euqGnnsVq0Ag6Bmo5npiugAI6YjSaUq-6V5hAatLq-IXF_E5FnqgN2JHWk4tv5DhunavcJ-YyUtptI8dBeF6OK3A3wlvbarfIU_4HT3oKDKm4MrJYZMhvCHDapsMbaah2zC-HJZhTsLgNnSGleY5YXIqwcJAZX-f4usD5lHKgDU9RA/s250/49584.png'),
+                repeating-linear-gradient(45deg, rgba(139, 92, 246, 0.15) 25%, transparent 25%, transparent 75%, rgba(139, 92, 246, 0.15) 75%, rgba(139, 92, 246, 0.15));
+            background-size: cover;
+            background-position: center;
+        }
+        .memory-card-front::after {
+            content: '';
+            display: block;
+        }
+        /* Back (Content) */
+        .memory-card-back {
+            transform: rotateY(180deg);
+            background-color: #fdfaf6;
+            border-color: #d4c19c;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .memory-card-back.answer {
+            background-color: #e6d5b8;
+            border-color: #c2a878;
+        }
+        .memory-card.matched .memory-card-back {
+            opacity: 0.8;
+            box-shadow: 0 0 0 4px rgba(139, 90, 43, 0.4) inset;
+            border-color: #5c3a21;
+        }
+        .memory-card-type {
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            color: #8b5a2b;
+            margin-bottom: 4px;
+            margin-top: 8px;
+        }
+        .memory-card-content {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            overflow-y: auto;
+            font-size: 0.65rem;
+            text-align: center;
+            font-weight: 600;
+            color: #3a2210;
+        }
+        .memory-card-back.answer .memory-card-content {
+            font-size: 1rem;
+            font-weight: 800;
+        }
+        @media (min-width: 768px) {
+            .memory-card-content { font-size: 0.875rem; }
+            .memory-card-back.answer .memory-card-content { font-size: 1.5rem; }
+            .memory-card-type { font-size: 0.65rem; }
+        }
+        .matched-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #8b5a2b;
+            color: #fdfaf6;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-container">
+            <div class="splash-bg"></div>
+            <div class="splash-overlay"></div>
+            <div class="splash-content">
+                <h1>Mr. Prob (Mahir Probability)</h1>
+                <div id="loading-area" class="loading-area">
+                    <div class="bar-container">
+                        <div id="loading-bar" class="loading-bar"></div>
+                    </div>
+                    <p id="loading-text" class="loading-text">Membangkitkan Dunia Sihir... 0%</p>
+                </div>
+                <button id="start-btn" onclick="startGameApp()" class="start-btn hidden">
+                    Mulai Petualangan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <h1>Mr. Prob (Mahir Probability)</h1>
+        <p>Peta Petualangan Matematika</p>
+    </header>
+
+    <!-- Map Container -->
+    <main class="relative w-full max-w-4xl aspect-[4/3] md:aspect-[16/9] map-container">
+        
+        <!-- SVG Paths -->
+        <svg class="absolute top-0 left-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; width:100%; height:100%">
+            <path id="path-1" d="M 15 80 Q 25 65 35 60" fill="none" stroke-width="4" vector-effect="non-scaling-stroke" class="path-line-locked" />
+            <path id="path-2" d="M 35 60 Q 50 50 65 70" fill="none" stroke-width="4" vector-effect="non-scaling-stroke" class="path-line-locked" />
+            <path id="path-3" d="M 65 70 Q 80 60 85 40" fill="none" stroke-width="4" vector-effect="non-scaling-stroke" class="path-line-locked" />
+            <path id="path-4" d="M 85 40 Q 70 20 50 15" fill="none" stroke-width="4" vector-effect="non-scaling-stroke" class="path-line-locked" />
+            <path id="path-5" d="M 50 15 Q 30 20 15 25" fill="none" stroke-width="4" vector-effect="non-scaling-stroke" class="path-line-locked" />
+        </svg>
+
+        <!-- Nodes -->
+        <button id="node-1" onclick="openNode(1)" class="node-btn node-active" style="top: 80%; left: 15%;">
+            <svg style="width:32px; height:32px" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            <span class="node-label">1. Misi</span>
+        </button>
+
+        <button id="node-2" onclick="openNode(2)" disabled class="node-btn" style="top: 60%; left: 35%;">
+            <!-- PERBAIKAN: Jalur SVG Book Open yang diperbaiki murni, valid, dan rapi -->
+            <svg style="width:32px; height:32px" fill="currentColor" viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 5.5V21c1.39-.46 2.94-.75 4.5-.75 1.56 0 3.11.29 4.5.75v-13.5c1.11-.35 2.33-.5 3.5-.5s2.39.15 3.5.5V21c1.39-.46 2.94-.75 4.5-.75 1.56 0 3.11.29 4.5.75V5z"/></svg>
+            <span class="node-label">2. Kitab Sakti</span>
+        </button>
+
+        <button id="node-3" onclick="openNode(3)" disabled class="node-btn" style="top: 70%; left: 65%;">
+            <svg style="width:32px; height:32px" fill="currentColor" viewBox="0 0 24 24"><path d="M14.06 9.02l.92.92L5.92 19H5v-.92l9.06-9.06M17.66 3c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29zm-3.6 3.19L3 17.25V21h3.75L17.81 9.94l-3.75-3.75z"/></svg>
+            <span class="node-label">3. Arena Latihan</span>
+        </button>
+
+        <button id="node-4" onclick="openNode(4)" disabled class="node-btn" style="top: 40%; left: 85%;">
+            <svg style="width:32px; height:32px" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+            <span class="node-label">4. Sarang Naga</span>
+        </button>
+
+        <button id="node-5" onclick="openNode(5)" disabled class="node-btn" style="top: 15%; left: 50%;">
+            <svg style="width:40px; height:40px" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 6l3.5 11h-7L12 8z"/></svg>
+            <span class="node-label" style="color: #fef08a">5. Harta Karun</span>
+        </button>
+
+        <button id="node-6" onclick="openNode(6)" disabled class="node-btn" style="top: 25%; left: 15%;">
+            <svg style="width:32px; height:32px" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            <span class="node-label" style="color: #c084fc">6. Misi Selesai</span>
+        </button>
+    </main>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="hidden">
+        <div class="modal-parchment">
+            <!-- Close button -->
+            <button onclick="closeModal()" class="close-btn">
+                <svg style="width:24px; height:24px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            
+            <!-- Content -->
+            <div id="modal-content" class="modal-content"></div>
+            
+            <!-- Footer -->
+            <div id="modal-footer" class="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        let unlockedNode = 1; 
+        let completedNodes = [];
+        
+        let currentLatihanIndex = 0;
+        let latihanScore = 0;
+        
+        let examQuestions = [];
+        let examAnswers = {};
+        
+        // --- DATA STATE MEMORY GAME (HOTS) ---
+        // 100% OFFLINE COMPATIBLE: Seluruh rumus LaTeX diganti menjadi elemen HTML murni agar bisa tampil rapi saat luring
+        const pairsData = [
+            { 
+                id: 1, 
+                q: "Kotak A berisi 2 bola merah & 3 hijau. Kotak B berisi 3 merah & 1 hijau. 1 bola dari A dipindah ke B secara acak, lalu 1 bola diambil dari B. Berapa peluang terambilnya bola merah dari B?", 
+                a: `<span class="math-fraction"><span class="numerator">17</span><span class="denominator">25</span></span>`, 
+                icon: "📦" 
+            },
+            { 
+                id: 2, 
+                q: "Dari angka 1, 2, 3, 4, 5 akan disusun bilangan ratusan ganjil tanpa ada angka berulang. Jika diambil satu bilangan acak, berapa peluang terbentuknya bilangan yang nilainya lebih dari 300?", 
+                a: `<span class="math-fraction"><span class="numerator">3</span><span class="denominator">5</span></span>`, 
+                icon: "🎲" 
+            },
+            { 
+                id: 3, 
+                q: "Dua dadu dilempar bersamaan satu kali. Berapa peluang munculnya jumlah mata dadu yang merupakan bilangan prima?", 
+                a: `<span class="math-fraction"><span class="numerator">5</span><span class="denominator">12</span></span>`, 
+                icon: "🎲" 
+            },
+            { 
+                id: 4, 
+                q: "Suatu keluarga merencanakan memiliki 3 anak. Berapa peluang keluarga tersebut memiliki paling sedikit 2 anak laki-laki jika anak pertama dipastikan berjenis kelamin laki-laki?", 
+                a: `<span class="math-fraction"><span class="numerator">3</span><span class="denominator">4</span></span>`, 
+                icon: "🪙" 
+            },
+            { 
+                id: 5, 
+                q: "Dari 10 kartu yang diberi nomor 1 sampai 10, diambil 2 kartu secara acak sekaligus. Berapa peluang terambilnya kedua kartu dengan hasil jumlah nomornya merupakan bilangan ganjil?", 
+                a: `<span class="math-fraction"><span class="numerator">5</span><span class="denominator">9</span></span>`, 
+                icon: "♠️" 
+            },
+            { 
+                id: 6, 
+                q: "Peluang atlet panahan mengenai sasaran tepat pada pusat adalah 0,8. Jika ia melepaskan 3 anak panah, berapa peluang ia mengenai pusat sasaran tepat sebanyak 2 kali?", 
+                a: "0,384", 
+                icon: "🎯" 
+            }
+        ];
+
+        let hotsCards = [];
+        let flippedIndices = [];
+        let matchedPairs = [];
+        let hotsMoves = 0;
+        let hotsLocked = false;
+
+        // --- AUDIO SYSTEM (Sistem Pemutar Suara Offline) ---
+        // Jika file audio fisik .mp3 diletakkan di assets/sounds/, browser akan memutarnya.
+        // Jika file gagal dimuat (offline atau kosong), browser akan otomatis fallback menggunakan Web Audio API Synthesizer!
+        let audioCtx;
+        let isAudioReady = false;
+
+        function initAudio() {
+            if (isAudioReady) {
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return;
+            }
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+            isAudioReady = true;
+        }
+
+        // Fungsi pembantu untuk memutar file fisik .mp3
+        function tryPlayPhysicalSound(filename) {
+            initAudio();
+            const audio = new Audio();
+            audio.src = 'assets/sounds/' + filename;
+            audio.volume = 0.2;
+            
+            // Jika file tidak ada, browser akan mengabaikan tanpa memutus jalannya game
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(error => {
+                    console.log("File fisik " + filename + " belum diletakkan di assets/sounds/. Memakai Web Audio API fallback.");
+                });
+            }
+        }
+
+        // Fungsi pembuat nada synthesizer
+        function playTone(freq, type, duration, vol=0.1, delay=0) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const oscType = type || 'sine';
+            const gain = audioCtx.createGain();
+            
+            osc.type = oscType;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+            
+            gain.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+            gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + delay + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + duration);
+        }
+
+        // Fungsi pemutar suara klik menu/tombol
+        function playClick() {
+            // 1. Coba putar file fisik di folder assets/sounds/
+            tryPlayPhysicalSound('click.mp3');
+            // 2. Putar synthesizer murni sebagai pelapis responsif
+            playTone(523.25, 'sine', 0.1, 0.08); // C5 sine wave (quick pop)
+        }
+
+        function playSuccess() { 
+            // 1. Coba putar file fisik di folder assets/sounds/
+            tryPlayPhysicalSound('success.mp3');
+            // 2. Putar synthesizer murni sebagai pelapis
+            playTone(600, 'sine', 0.2, 0.1); 
+            playTone(800, 'sine', 0.4, 0.1, 0.1); 
+        }
+
+        function playError() { 
+            // 1. Coba putar file fisik di folder assets/sounds/
+            tryPlayPhysicalSound('error.mp3');
+            // 2. Putar synthesizer murni sebagai pelapis
+            playTone(300, 'sawtooth', 0.3, 0.1); 
+            playTone(250, 'sawtooth', 0.4, 0.1, 0.15); 
+        }
+
+        function playUnlock() { 
+            // 1. Coba putar file fisik di folder assets/sounds/
+            tryPlayPhysicalSound('unlock.mp3');
+            // 2. Putar synthesizer murni sebagai pelapis
+            playTone(440, 'square', 0.2, 0.05); 
+            playTone(554, 'square', 0.2, 0.05, 0.1); 
+            playTone(659, 'square', 0.4, 0.05, 0.2); 
+        }
+
+        // --- AUTO-DETECTOR BACKGROUND SECARA OFFLINE (PNG, JPG, JPEG, DLL) ---
+        function autoLoadOfflineBackground() {
+            // Urutan prioritas pencarian gambar latar belakang offline di assets/images/
+            const fileCandidates = [
+                'assets/images/47651.png',
+                'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjeFvGovgIoVJQcYTIzHrYHxPX_VQryqPNCHSlI5bmLOIx-kQSxhcZZBcity-FpR_YBlOtjDjDQGr7ToaToyqJ_UDs7Ac_pt8Aor-E1CLRuarQ74mcRhocsWWt3iY6aQ65TzImNbQmjUPbvJ4bjwlgscBPFNJY6Hf1-E39tjZg9gEhi-jRNndk81k725I4/s1376/47651.png',
+                'Gemini_Generated_Image_.png',
+                'Gemini_Generated_Image_.jpg'
+            ];
+
+            function tryLoadCandidate(idx) {
+                if (idx >= fileCandidates.length) {
+                    console.log("Semua file lokal tidak terdeteksi. Menggunakan warna magis bawaan.");
+                    return;
+                }
+
+                const testImg = new Image();
+                testImg.onload = function() {
+                    const targetBgUrl = `url('${fileCandidates[idx]}')`;
+                    
+                    // Terapkan ke menu utama (map-container)
+                    const mapContainer = document.querySelector('.map-container');
+                    if (mapContainer) {
+                        mapContainer.style.backgroundImage = targetBgUrl;
+                    }
+                    
+                    // Terapkan ke layar pembuka (splash-bg)
+                    const splashBg = document.querySelector('.splash-bg');
+                    if (splashBg) {
+                        splashBg.style.backgroundImage = targetBgUrl;
+                    }
+                    console.log("Latar belakang offline sukses dimuat: " + fileCandidates[idx]);
+                };
+                testImg.onerror = function() {
+                    tryLoadCandidate(idx + 1);
+                };
+                testImg.src = fileCandidates[idx];
+            }
+
+            tryLoadCandidate(0);
+        }
+
+        function startGameApp() {
+            initAudio();
+            playUnlock();
+            const splash = document.getElementById('splash-screen');
+            if (splash) {
+                splash.style.opacity = '0';
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                }, 1000);
+            }
+        }
+
+        // --- DATA MATERI & KONTEN ---
+        const contentNode1 = `
+            <div style="text-align: center">
+                <h2 class="font-fantasy" style="font-size: 1.875rem; font-weight: bold; color: #6d28d9; margin-bottom: 16px; border-bottom: 2px solid #8b5cf6; padding-bottom: 8px">Misi Utama</h2>
+                <p style="margin-bottom: 16px">Selamat datang, Pahlawan Angka! Kerajaan Matematika sedang dalam masalah. Sang Naga Probabilitas telah mengambil alih ruang sampel dari alam semesta!</p>
+                <div style="background-color: rgba(255,255,255,0.5); padding: 16px; border-radius: 8px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 16px; text-left">
+                    <h3 class="font-bold text-xl mb-2 text-magic-dark">Tujuan Akhirmu (Capaian Pembelajaran):</h3>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Memahami konsep ruang sampel dan titik sampel.</li>
+                        <li>Mampu menghitung peluang kejadian saling lepas dan saling bebas.</li>
+                        <li>Menentukan frekuensi harapan suatu kejadian.</li>
+                    </ul>
+                </div>
+                <p class="italic text-sm">Apakah kamu siap menerima tantangan ini?</p>
+            </div>
+        `;
+
+        // 100% OFFLINE COMPATIBLE: Semua notasi TeX/LaTeX ($...) telah digantikan dengan kode HTML Vanilla (<i>, <sub>, <sup>, pecahan CSS, dan simbol HTML)
+        const contentNode2 = `
+            <div>
+                <h2 class="font-fantasy" style="font-size: 1.875rem; font-weight: bold; color: #6d28d9; margin-bottom: 16px; border-bottom: 2px solid #8b5cf6; padding-bottom: 8px">Kitab Sakti: Teori Peluang</h2>
+                
+                <h3 style="font-weight: bold; font-size: 1.25rem; margin-top: 16px; margin-bottom: 8px">1. Ruang Sampel & Titik Sampel</h3>
+                <p class="mb-2"><b>Ruang Sampel (<i>S</i>)</b> adalah himpunan semua hasil yang mungkin dari suatu percobaan. <b>Titik Sampel</b> adalah anggota dari ruang sampel.</p>
+                <div class="demo-box">
+                    <div style="display: flex">
+                        <div class="coin-box">A</div>
+                        <div class="coin-box">G</div>
+                    </div>
+                    <p class="text-sm">Pada pelemparan 1 koin, <i>S</i> = {A, G}, maka <i>n</i>(<i>S</i>) = 2.</p>
+                </div>
+
+                <h3 style="font-weight: bold; font-size: 1.25rem; margin-top: 24px; margin-bottom: 8px">2. Rumus Dasar Peluang</h3>
+                <p class="mb-2">Peluang kejadian <i>A</i>, dilambangkan dengan <i>P</i>(<i>A</i>), dirumuskan sebagai:</p>
+                <div class="formula-box">
+                    <i>P</i>(<i>A</i>) = <span class="math-fraction"><span class="numerator"><i>n</i>(<i>A</i>)</span><span class="denominator"><i>n</i>(<i>S</i>)</span></span>
+                </div>
+
+                <h3 style="font-weight: bold; font-size: 1.25rem; margin-top: 24px; margin-bottom: 8px">3. Frekuensi Harapan</h3>
+                <p class="mb-2">Banyaknya kejadian yang diharapkan muncul dari <i>N</i> kali percobaan.</p>
+                <div class="formula-box">
+                    F<sub>h</sub>(<i>A</i>) = <i>P</i>(<i>A</i>) &times; <i>N</i>
+                </div>
+
+                <h3 style="font-weight: bold; font-size: 1.25rem; margin-top: 24px; margin-bottom: 8px">4. Peluang Komplemen</h3>
+                <p class="mb-2">Jika <i>A</i> adalah suatu kejadian dalam ruang sampel <i>S</i>, maka komplemen dari kejadian <i>A</i> (dinotasikan <i>A</i><sup>c</sup> atau <i>A</i>') adalah kejadian tidak terjadinya <i>A</i>. Jumlah peluang suatu kejadian dengan peluang komplemennya selalu sama dengan 1:</p>
+                <div class="formula-box">
+                    <i>P</i>(<i>A</i>) + <i>P</i>(<i>A</i><sup>c</sup>) = 1 &rArr; <i>P</i>(<i>A</i><sup>c</sup>) = 1 - <i>P</i>(<i>A</i>)
+                </div>
+                <div class="example-box">
+                    <b>Contoh:</b> Jika peluang hari ini hujan adalah 0,3 atau <i>P</i>(Hujan) = 0,3, maka peluang hari ini <b>tidak hujan</b> [<i>P</i>(Hujan<sup>c</sup>)] adalah:<br>
+                    <i>P</i>(Hujan<sup>c</sup>) = 1 - <i>P</i>(Hujan) = 1 - 0,3 = 0,7.
+                </div>
+
+                <h3 style="font-weight: bold; font-size: 1.25rem; margin-top: 24px; margin-bottom: 8px">5. Kejadian Saling Lepas (ATAU)</h3>
+                <p class="mb-2">Dua kejadian yang <b>tidak bisa terjadi secara bersamaan</b> (tidak memiliki irisan / persekutuan). Biasanya dihubungkan dengan kata hubung "ATAU".</p>
+                <div class="formula-box">
+                    <i>P</i>(<i>A</i> &cup; <i>B</i>) = <i>P</i>(<i>A</i>) + <i>P</i>(<i>B</i>)
+                </div>
+                <div class="example-box"><b>Contoh:</b> Peluang muncul mata dadu 1 <b>atau</b> 6 pada pelemparan 1 buah dadu adalah <span class="math-fraction"><span class="numerator">1</span><span class="denominator">6</span></span> + <span class="math-fraction"><span class="numerator">1</span><span class="denominator">6</span></span> = <span class="math-fraction"><span class="numerator">2</span><span class="denominator">6</span></span> (atau senilai <span class="math-fraction"><span class="numerator">1</span><span class="denominator">3</span></span>).</div>
+
+                <h3 style="font-weight: bold; font-size: 1.25rem; margin-top: 24px; margin-bottom: 8px">6. Kejadian Saling Bebas (DAN)</h3>
+                <p class="mb-2">Dua kejadian di mana hasil kejadian pertama <b>tidak mempengaruhi</b> peluang munculnya kejadian kedua. Biasanya dihubungkan dengan kata hubung "DAN".</p>
+                <div class="formula-box">
+                    <i>P</i>(<i>A</i> &cap; <i>B</i>) = <i>P</i>(<i>A</i>) &times; <i>P</i>(<i>B</i>)
+                </div>
+                <div class="example-box"><b>Contoh:</b> Melempar koin dan dadu bersamaan. Peluang munculnya Angka (A) pada koin <b>dan</b> mata dadu 5 pada dadu adalah <span class="math-fraction"><span class="numerator">1</span><span class="denominator">2</span></span> &times; <span class="math-fraction"><span class="numerator">1</span><span class="denominator">6</span></span> = <span class="math-fraction"><span class="numerator">1</span><span class="denominator">12</span></span>.</div>
+            </div>
+        `;
+
+        // Data Latihan (Dengan Feedback Pembahasan) - Ditransformasi ke plain text/HTML agar tidak merusak tampilan offline
+        const dataLatihan = [
+            {
+                q: "Berapa banyak titik sampel (banyaknya semua kemungkinan) jika kamu melempar 3 buah koin sekaligus?",
+                options: ["3", "6", "8", "9", "12"],
+                ans: 2,
+                explanation: "Setiap koin memiliki 2 kemungkinan (Angka atau Gambar). Untuk 3 koin, total ruang sampel adalah 2 &times; 2 &times; 2 = 8."
+            },
+            {
+                q: "Sebuah dadu dilempar satu kali. Berapa peluang munculnya mata dadu bernomor bilangan prima ganjil?",
+                options: ["1/6", "2/6", "3/6", "4/6", "5/6"],
+                ans: 1,
+                explanation: "Ruang sampel dadu = {1, 2, 3, 4, 5, 6}. Bilangan prima ganjil pada dadu adalah {3, 5} (ada 2). Maka peluangnya adalah 2/6."
+            },
+            {
+                q: "Jika peluang cuaca hari ini cerah adalah 0,65, berapakah peluang cuaca hari ini TIDAK cerah (hujan/mendung)?",
+                options: ["0,25", "0,35", "0,45", "0,55", "0,65"],
+                ans: 1,
+                explanation: "Ini adalah peluang komplemen. Peluang Komplemen = 1 - Peluang Utama = 1 - 0,65 = 0,35."
+            },
+            {
+                q: "Sebuah dadu dilemparkan sebanyak 120 kali. Berapakah frekuensi harapan munculnya mata dadu 5?",
+                options: ["10 kali", "15 kali", "20 kali", "25 kali", "30 kali"],
+                ans: 2,
+                explanation: "Peluang muncul mata dadu 5 adalah 1/6. Frekuensi harapan = Peluang x Banyak Percobaan = 1/6 x 120 = 20 kali."
+            },
+            {
+                q: "Dua buah dadu dilempar bersamaan. Berapa peluang munculnya jumlah kedua mata dadu sama dengan 7?",
+                options: ["4/36", "5/36", "6/36", "7/36", "8/36"],
+                ans: 2,
+                explanation: "Titik sampel jumlah 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) -> ada 6 kejadian. Total ruang sampel 2 dadu = 36. Peluang = 6/36."
+            }
+        ];
+
+        // Data Ujian (Tanpa Feedback)
+        const dataUjian = [
+            { q: "Dari 1 set kartu bridge (tanpa joker), peluang terambilnya kartu As adalah...", options: ["1/52", "2/52", "4/52", "13/52", "26/52"], ans: 2 },
+            { q: "Dua koin dilempar bersamaan. Peluang munculnya minimal 1 Angka adalah...", options: ["0", "1/4", "2/4", "3/4", "1"], ans: 3 },
+            { q: "Dua dadu dilempar. Peluang muncul jumlah mata dadu 5 atau 9 adalah...", options: ["1/9", "2/9", "3/9", "4/9", "5/9"], ans: 1 },
+            { q: "Kotak A berisi 3 kelereng merah dan 2 putih. Kotak B berisi 4 kelereng merah dan 1 putih. Jika diambil masing-masing 1 kelereng dari setiap kotak, peluang keduanya berwarna merah adalah...", options: ["7/25", "9/25", "12/25", "15/25", "20/25"], ans: 2 },
+            { q: "Peluang Budi lulus ujian adalah 0,8 dan peluang Andi lulus adalah 0,9. Peluang Budi lulus dan Andi TIDAK lulus adalah...", options: ["0,08", "0,18", "0,72", "0,80", "0,98"], ans: 0 },
+            { q: "Sebuah koin dan sebuah dadu dilempar bersamaan. Peluang munculnya Angka pada koin and mata dadu genap adalah...", options: ["1/8", "1/6", "1/4", "1/3", "1/2"], ans: 2 },
+            { q: "Frekuensi harapan muncul jumlah mata dadu 8 dari pelemparan dua dadu sebanyak 72 kali adalah...", options: ["5 kali", "8 kali", "10 kali", "12 kali", "15 kali"], ans: 2 },
+            { q: "Terdapat 10 kartu bernomor 1 sampai 10. Jika diambil 1 kartu, peluang terambil kartu genap ATAU prima adalah...", options: ["3/5", "4/5", "7/10", "9/10", "1"], ans: 1 },
+            { q: "Dalam kotak terdapat 5 kelereng merah dan 4 kelereng putih. Jika diambil 2 kelereng secara acak SEKALIGUS, peluang terambilnya keduanya kelereng merah adalah...", options: ["5/18", "5/9", "10/18", "1/2", "5/36"], ans: 0 },
+            { q: "Peluang besok turun hujan adalah 0,4. Peluang lusa turun hujan adalah 0,5. Peluang besok dan lusa TIDAK turun hujan adalah...", options: ["0,1", "0,2", "0,3", "0,4", "0,5"], ans: 2 }
+        ];
+
+        // --- CORE LOGIC ---
+        function openNode(nodeId) {
+            initAudio();
+            playClick(); // Mainkan efek suara klik menu peta
+            const contentDiv = document.getElementById('modal-content');
+            const footerDiv = document.getElementById('modal-footer');
+            
+            contentDiv.innerHTML = '';
+            footerDiv.innerHTML = '';
+
+            if (nodeId === 1) {
+                contentDiv.innerHTML = contentNode1;
+                footerDiv.innerHTML = `<button onclick="completeNode(1)" class="btn-primary">Saya Siap!</button>`;
+            } 
+            else if (nodeId === 2) {
+                contentDiv.innerHTML = contentNode2;
+                footerDiv.innerHTML = `<button onclick="completeNode(2)" class="btn-primary">Pahami & Lanjut</button>`;
+            }
+            else if (nodeId === 3) {
+                currentLatihanIndex = 0;
+                latihanScore = 0;
+                renderLatihan();
+            }
+            else if (nodeId === 4) {
+                examQuestions = [...dataUjian].sort(() => Math.random() - 0.5); 
+                examAnswers = {};
+                renderNode4();
+            }
+            else if (nodeId === 5) {
+                renderHots();
+            }
+            else if (nodeId === 6) {
+                renderNode6();
+            }
+
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            playClick(); // Mainkan efek suara klik saat menutup modal
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        function completeNode(nodeId) {
+            playUnlock();
+            if (!completedNodes.includes(nodeId)) {
+                completedNodes.push(nodeId);
+            }
+            if (unlockedNode <= nodeId && nodeId < 6) {
+                unlockedNode = nodeId + 1;
+                unlockNextNode(unlockedNode);
+            }
+            closeModal();
+        }
+
+        function unlockNextNode(id) {
+            const btn = document.getElementById('node-' + id);
+            const path = document.getElementById('path-' + (id-1));
+            
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.add('node-active');
+            }
+            if (path) {
+                path.classList.remove('path-line-locked');
+                path.classList.add('path-line');
+            }
+        }
+
+        // --- RENDER CONTENT ---
+        function setModalContent(html, footerHtml) {
+            const c = document.getElementById('modal-content');
+            c.innerHTML = html;
+            document.getElementById('modal-footer').innerHTML = footerHtml;
+        }
+
+        // --- LATIHAN LOGIC (NODE 3) ---
+        function renderLatihan() {
+            if (currentLatihanIndex >= dataLatihan.length) {
+                let msg = latihanScore === dataLatihan.length ? "Luar Biasa! Kamu menguasai dasar peluang." : "Bagus! Terus berlatih agar lebih mahir.";
+                let html = `
+                    <div style="text-align: center; padding: 16px 0">
+                        <h2 class="font-fantasy" style="font-size: 1.875rem; font-weight: bold; color: #6d28d9; margin-bottom: 16px">Latihan Selesai!</h2>
+                        <p style="font-size: 1.5rem; font-weight: bold; margin-bottom: 16px">Skor: ${latihanScore} / ${dataLatihan.length}</p>
+                        <p>${msg}</p>
+                    </div>
+                `;
+                let footer = `<button onclick="completeNode(3)" class="btn-primary">Lanjutkan Perjalanan</button>`;
+                setModalContent(html, footer);
+                return;
+            }
+
+            let q = dataLatihan[currentLatihanIndex];
+            let html = `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 0.875rem; font-weight: bold; color: #555">
+                        <span>Soal ${currentLatihanIndex + 1} / ${dataLatihan.length}</span>
+                        <span>Skor: ${latihanScore}</span>
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: bold; margin-bottom: 24px">${q.q}</h3>
+                    <div id="latihan-options">
+                        ${q.options.map((opt, i) => `
+                            <button onclick="checkLatihan(${i})" class="option-btn">
+                                ${String.fromCharCode(65+i)}. ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="latihan-feedback" class="hidden"></div>
+                </div>
+            `;
+            setModalContent(html, '');
+        }
+
+        function checkLatihan(ansIndex) {
+            let q = dataLatihan[currentLatihanIndex];
+            const feedback = document.getElementById('latihan-feedback');
+            const opts = document.getElementById('latihan-options');
+            const footerDiv = document.getElementById('modal-footer');
+
+            opts.style.pointerEvents = 'none';
+            opts.style.opacity = '0.5';
+            feedback.classList.remove('hidden');
+
+            if (ansIndex === q.ans) {
+                playSuccess();
+                latihanScore++;
+                feedback.className = "feedback-box feedback-success";
+                feedback.innerHTML = `
+                    <p style="font-weight: bold; margin-bottom: 8px">Jawaban Benar!</p>
+                    <p style="font-size: 0.875rem">${q.explanation}</p>
+                `;
+            } else {
+                playError();
+                feedback.className = "feedback-box feedback-error";
+                feedback.innerHTML = `
+                    <p style="font-weight: bold; margin-bottom: 8px">Jawaban Kurang Tepat.</p>
+                    <p style="font-size: 0.875rem"><strong>Pembahasan:</strong><br>${q.explanation}</p>
+                `;
+            }
+            
+            footerDiv.innerHTML = `<button onclick="nextLatihan()" class="btn-primary">Lanjut Soal Berikutnya</button>`;
+        }
+
+        function nextLatihan() {
+            playClick(); // Mainkan suara klik saat pindah soal latihan
+            currentLatihanIndex++;
+            renderLatihan();
+        }
+
+        // --- UJIAN LOGIC (NODE 4) ---
+        function renderNode4() {
+            let html = `
+                <div>
+                    <h2 class="font-fantasy" style="font-size: 1.875rem; font-weight: bold; color: #dc2626; margin-bottom: 8px; border-bottom: 2px solid #fca5a5; padding-bottom: 8px">
+                        Sarang Naga: Ujian Puncak
+                    </h2>
+                    <p style="margin-bottom: 16px; font-size: 0.875rem; background-color: #fee2e2; color: #991b1b; padding: 12px; border-radius: 6px">
+                        Pilih satu jawaban terbaik untuk setiap pertanyaan. Anda baru bisa menekan tombol Kirim Jawaban jika SEMUA soal telah dijawab.
+                    </p>
+                    
+                    <div style="margin-top: 24px">
+                        ${examQuestions.map((q, qIndex) => `
+                            <div class="exam-question-card">
+                                <p style="font-weight: bold; margin-bottom: 12px">${qIndex + 1}. ${q.q}</p>
+                                <div class="exam-grid">
+                                    ${q.options.map((opt, aIndex) => `
+                                        <label class="exam-label ${examAnswers[qIndex] === aIndex ? 'checked' : ''}" id="label-${qIndex}-${aIndex}">
+                                            <input type="radio" name="q${qIndex}" style="display:none" onchange="selectExamAnswer(${qIndex}, ${aIndex})">
+                                            <span class="radio-dot">
+                                                ${examAnswers[qIndex] === aIndex ? '✓' : ''}
+                                            </span>
+                                            <span>${opt}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            let footer = `<button id="submit-exam-btn" disabled onclick="submitExam()" class="btn-primary" style="background-color: #9ca3af; cursor: not-allowed">Selesaikan Semua Soal</button>`;
+            setModalContent(html, footer);
+        }
+
+        function selectExamAnswer(qIndex, aIndex) {
+            playTone(400, 'sine', 0.1, 0.05); // Suara klik internal radio button
+            examAnswers[qIndex] = aIndex;
+            
+            const qData = examQuestions[qIndex];
+            qData.options.forEach((_, idx) => {
+                const label = document.getElementById(`label-${qIndex}-${idx}`);
+                if(label) {
+                    if (idx === aIndex) {
+                        label.classList.add('checked');
+                        label.querySelector('.radio-dot').innerHTML = '✓';
+                    } else {
+                        label.classList.remove('checked');
+                        label.querySelector('.radio-dot').innerHTML = '';
+                    }
+                }
+            });
+
+            if (Object.keys(examAnswers).length === examQuestions.length) {
+                let btn = document.getElementById('submit-exam-btn');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.style.backgroundColor = '#dc2626';
+                    btn.style.cursor = 'pointer';
+                    btn.style.boxShadow = '0 0 15px #dc2626';
+                    btn.innerText = "Kirim Jawaban";
+                }
+            }
+        }
+
+        function submitExam() {
+            calculateExamScore();
+        }
+
+        function calculateExamScore() {
+            let score = 0;
+            examQuestions.forEach((q, index) => {
+                if (examAnswers[index] === q.ans) score++;
+            });
+            
+            let passed = score >= 7;
+            
+            if (passed) {
+                playSuccess();
+                playUnlock();
+                let html = `
+                    <div style="text-align: center; padding: 32px 0">
+                        <div style="display: inline-flex; align-items: center; justify-content: center; width: 80px; height: 80px; background-color: #d1fae5; border-radius: 50%; margin-bottom: 16px; box-shadow: 0 0 20px #22c55e">
+                            <span style="font-size: 2.5rem; color: #059669">✓</span>
+                        </div>
+                        <h2 class="font-fantasy" style="font-size: 1.875rem; font-weight: bold; color: #047857; margin-bottom: 8px">NAGA DIKALAHKAN!</h2>
+                        <p style="font-size: 3rem; font-weight: bold; color: #6d28d9; margin: 16px 0">${score * 10} / 100</p>
+                        <p style="margin-bottom: 16px">Luar biasa! Kamu berhasil menjawab ${score} dari ${examQuestions.length} soal dengan benar.</p>
+                    </div>
+                `;
+                let footer = `<button onclick="completeNode(4)" class="btn-primary">Ambil Hadiah Utama</button>`;
+                setModalContent(html, footer);
+            } else {
+                playError();
+                let html = `
+                    <div style="text-align: center; padding: 32px 0">
+                        <div style="display: inline-flex; align-items: center; justify-content: center; width: 80px; height: 80px; background-color: #fee2e2; border-radius: 50%; margin-bottom: 16px; box-shadow: 0 0 20px #ef4444">
+                            <span style="font-size: 2.5rem; color: #dc2626">✗</span>
+                        </div>
+                        <h2 class="font-fantasy" style="font-size: 1.875rem; font-weight: bold; color: #b91c1c; margin-bottom: 8px">Naga Terlalu Kuat...</h2>
+                        <p style="font-size: 3rem; font-weight: bold; color: #4b5563; margin: 16px 0">${score * 10} / 100</p>
+                        <p style="margin-bottom: 16px">Kamu menjawab ${score} dari ${examQuestions.length} soal dengan benar. Syarat lulus minimal adalah 70.</p>
+                        <p style="font-style: italic; font-size: 0.875rem; color: #666">Mundur sejenak, pelajari lagi kitab sakti, dan kembali saat kamu siap.</p>
+                    </div>
+                `;
+                let footer = `<button onclick="closeModal()" class="btn-primary" style="background-color: #4b5563">Tutup</button>`;
+                setModalContent(html, footer);
+            }
+        }
+
+        // --- HOTS LOGIC (NODE 5 - MEMORY MATCH GAME) ---
+        function renderHots() {
+            startHotsGame();
+        }
+
+        function startHotsGame() {
+            hotsCards = [];
+            // Buat pasangan kartu
+            pairsData.forEach(pair => {
+                hotsCards.push({ uid: pair.id + '-q', pairId: pair.id, type: 'question', text: pair.q, icon: pair.icon });
+                hotsCards.push({ uid: pair.id + '-a', pairId: pair.id, type: 'answer', text: pair.a, icon: pair.icon });
+            });
+
+            // Acak (Shuffle) dengan Fisher-Yates
+            for (let i = hotsCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [hotsCards[i], hotsCards[j]] = [hotsCards[j], hotsCards[i]];
+            }
+
+            flippedIndices = [];
+            matchedPairs = [];
+            hotsMoves = 0;
+            hotsLocked = false;
+
+            renderHotsBoard();
+        }
+
+        function renderHotsBoard() {
+            let html = `
+                <div style="text-align: center; margin-bottom: 24px; position: relative;">
+                    <div style="display:inline-block; background:#e6d5b8; color:#5c3a21; font-size:0.75rem; font-weight:bold; padding:4px 12px; border-radius:9999px; text-transform:uppercase; margin-bottom:12px; border:1px solid #d4c19c;">Edisi Penalaran & HOTS</div>
+                    <h2 class="font-fantasy" style="font-size: 2rem; font-weight: bold; color: #4a2e15; margin-bottom: 12px;">Asah Otak: Cocokkan Peluang</h2>
+                    <p style="color: #6b4c30; font-size: 0.875rem; margin-bottom: 24px; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.5;">Temukan pasangan antara <strong>Soal Analisis</strong> dan <strong>Jawaban Akhir</strong>. Kartu yang tidak cocok akan tertutup kembali setelah 1,5 detik.</p>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(253,250,246,0.9); padding: 12px 24px; border-radius: 12px; border: 1px solid #d4c19c; margin-bottom: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                        <div style="font-size: 0.875rem; font-weight: bold; color: #5c3a21;">
+                            Percobaan: <span id="hots-moves" style="background:#e6d5b8; padding: 4px 12px; border-radius: 8px; border: 1px solid #d4c19c; margin-left: 4px; font-size: 1rem;">0</span>
+                        </div>
+                        <div style="font-size: 0.875rem; font-weight: bold; color: #8b5a2b;">
+                            Berhasil: <span id="hots-matches">0</span> / ${pairsData.length}
+                        </div>
+                        <button onclick="playClick(); startHotsGame();" style="background: #5c3a21; color: #fdf5e6; font-weight: bold; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; display:flex; align-items:center; gap:6px; font-size: 0.75rem; transition: background 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Acak Baru
+                        </button>
+                    </div>
+                    
+                    <!-- Overlay Kemenangan -->
+                    <div id="hots-win-overlay" class="hidden" style="position: absolute; inset: -16px; background: rgba(253, 250, 246, 0.95); backdrop-filter: blur(4px); z-index: 20; border-radius: 12px; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #d4c19c;">
+                        <div style="font-size: 4rem; margin-bottom: 16px; animation: pulse 2s infinite;">🏆</div>
+                        <h2 class="font-fantasy" style="font-size: 2.5rem; font-weight: 900; color: #4a2e15; margin-bottom: 8px;">Luar Biasa, Genius!</h2>
+                        <p style="color: #6b4c30; font-size: 1.125rem; margin-bottom: 24px; max-width: 400px;">Anda berhasil memecahkan seluruh persoalan peluang tingkat tinggi (HOTS) dalam <strong id="hots-final-moves" style="color:#dc2626; font-size: 1.5rem;"></strong> percobaan!</p>
+                        <div style="display:flex; gap: 16px; flex-wrap: wrap; justify-content: center;">
+                            <button onclick="startHotsGame()" class="btn-primary" style="background-color: #5c3a21; width: auto;">Main Lagi</button>
+                            <button onclick="completeNode(5)" class="btn-primary" style="background-color: #8b5cf6; width: auto;">Ambil Harta Karun & Selesai</button>
+                        </div>
+                    </div>
+
+                    <!-- Grid Kartu -->
+                    <div id="hots-grid" class="memory-grid">
+                        ${hotsCards.map((card, i) => `
+                            <div class="memory-card" id="card-${i}" onclick="handleHotsCardClick(${i})">
+                                <div class="memory-card-inner">
+                                    <div class="memory-card-front"></div>
+                                    <div class="memory-card-back ${card.type}">
+                                        <div class="memory-card-type">${card.type === 'question' ? 'Soal Analisis' : 'Jawaban Akhir'}</div>
+                                        <div class="memory-card-content">${card.text}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            setModalContent(html, `<button onclick="closeModal()" class="btn-primary" style="background-color: #5c3a21;">Simpan & Tutup Sementara</button>`);
+        }
+
+        function handleHotsCardClick(index) {
+            // Abaikan klik jika game terkunci, kartu sudah dibalik, atau kartu sudah cocok
+            if (hotsLocked || flippedIndices.includes(index) || matchedPairs.includes(hotsCards[index].pairId)) return;
+
+            playTone(400, 'sine', 0.1, 0.05); // Suara flip kartu
+            
+            flippedIndices.push(index);
+            document.getElementById(`card-${index}`).classList.add('flipped');
+
+            // Jika ada 2 kartu yang sedang dibalik
+            if (flippedIndices.length === 2) {
+                hotsLocked = true;
+                hotsMoves++;
+                document.getElementById('hots-moves').innerText = hotsMoves;
+
+                const idx1 = flippedIndices[0];
+                const idx2 = flippedIndices[1];
+                const card1 = hotsCards[idx1];
+                const card2 = hotsCards[idx2];
+
+                // Cek kecocokan (Pair ID sama DAN tipenya berbeda: 1 tanya, 1 jawab)
+                if (card1.pairId === card2.pairId && card1.type !== card2.type) {
+                    setTimeout(() => {
+                        playSuccess();
+                        matchedPairs.push(card1.pairId);
+                        document.getElementById('hots-matches').innerText = matchedPairs.length;
+                        
+                        document.getElementById(`card-${idx1}`).classList.add('matched');
+                        document.getElementById(`card-${idx2}`).classList.add('matched');
+                        
+                        // Tambahkan ikon checklist hijau ke kartu yang cocok
+                        document.getElementById(`card-${idx1}`).querySelector('.memory-card-back').innerHTML += '<div class="matched-badge">✓</div>';
+                        document.getElementById(`card-${idx2}`).querySelector('.memory-card-back').innerHTML += '<div class="matched-badge">✓</div>';
+
+                        flippedIndices = [];
+                        hotsLocked = false;
+
+                        // Jika semua kartu sudah cocok (Kemenangan)
+                        if (matchedPairs.length === pairsData.length) {
+                            setTimeout(() => {
+                                playUnlock();
+                                document.getElementById('hots-final-moves').innerText = hotsMoves;
+                                const overlay = document.getElementById('hots-win-overlay');
+                                overlay.classList.remove('hidden');
+                                overlay.style.display = 'flex';
+                            }, 600);
+                        }
+                    }, 400); // Waktu jeda agar animasi flip selesai dulu sebelum dinilai sukses
+                } else {
+                    // Jika Tidak Cocok
+                    setTimeout(() => {
+                        playError();
+                        document.getElementById(`card-${idx1}`).classList.remove('flipped');
+                        document.getElementById(`card-${idx2}`).classList.remove('flipped');
+                        flippedIndices = [];
+                        hotsLocked = false;
+                    }, 1500); // Tunggu 1.5 detik agar siswa bisa menganalisis dan membaca soal/jawaban
+                }
+            }
+        }
+
+        // --- NODE 6 LOGIC (PROFILE & KREDIT) ---
+        function renderNode6() {
+            let html = `
+                <div style="text-align: center; padding: 16px 0">
+                    <h1 class="font-fantasy" style="font-size: 2.5rem; font-weight: 800; background: linear-gradient(to right, #a78bfa, #8b5cf6, #eab308); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 24px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1))">
+                        MISI SELESAI!
+                    </h1>
+                    
+                    <div class="profile-container">
+                        <div class="profile-avatar">
+                            <!-- Rantai Cadangan Gambar Profil Cerdas (Smart Fallback Chain) -->
+                            <!-- Dialihkan ke folder assets/images/ secara offline -->
+                            <img src="assets/images/profil.png" 
+                                 alt="Muhammad Amin Nasir, M.Pd" 
+                                 style="width:100%; height:100%; object-fit: cover"
+                                 onerror="if(!this.dataset.triedOnline) { this.dataset.triedOnline = 'true'; this.src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjlOMctj286sIZWWh58vI1lrqh5TnXsA6eqNkSWYcl6SIzGx3BVSMmXuh3xcyo4G7Ta8PpGqoGnozUeCWBzXqtUu1y3xhyFFKp96RXH4yTFj5y6MP-M2TN_QS_RfrA8qAnE7FEMKXvFDww6rCbsYWQ_zMtpxLb55lZlU7j9ft8YMqNRk0ev4zfcldKHVB0/s320/profil.png'; } else { this.onerror=null; this.src='data:image/svg+xml;charset=UTF-8,%3Csvg viewBox=%220 0 100 100%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23a78bfa%22/%3E%3Ccircle cx=%2250%22 cy=%2240%22 r=%2222%22 fill=%22%23fdf5e6%22/%3E%3Cpath d=%22M 15 100 C 15 60, 85 60, 85 100%22 fill=%22%23fdf5e6%22/%3E%3C/svg%3E'; }">
+                        </div>
+                        
+                        <div class="profile-info">
+                            <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: #8b5cf6; font-weight: bold">Guru Pengampu / Kreator</p>
+                            <h2>Muhammad Amin Nasir, M.Pd</h2>
+                            <div style="width: 64px; height: 4px; background-color: #8b5cf6; margin: 8px auto; border-radius: 2px"></div>
+                            <p style="font-size: 0.875rem; font-weight: 600; color: #555">Asal Sekolah:</p>
+                            <p class="profile-school">SMA Muhammadiyah 10 GKB Gresik</p>
+                        </div>
+                    </div>
+
+                    <p style="margin-bottom: 24px; max-width: 576px; margin: 0 auto 24px auto; font-weight: 600">
+                        Selamat! Anda telah menyelesaikan seluruh rangkaian petualangan pembelajaran teori peluang matematika secara lengkap. Misi Anda tuntas dengan gemilang!
+                    </p>
+                    
+                    <div style="display: flex; justify-content: center; gap: 12px; margin-bottom: 24px">
+                        <div style="width: 48px; height: 48px; background-color: #facc15; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px #facc15; color: white">
+                            <svg style="width:24px; height:24px" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        </div>
+                        <div style="width: 48px; height: 48px; background-color: #8b5cf6; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px #8b5cf6; color: white" style="animation-delay: 0.2s">
+                            <svg style="width:24px; height:24px" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        </div>
+                        <div style="width: 48px; height: 48px; background-color: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px #10b981; color: white" style="animation-delay: 0.4s">
+                            <svg style="width:24px; height:24px" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- Keterangan Gemini AI -->
+                    <div class="badge-gemini">
+                        <p>
+                            <svg style="width:16px; height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            Seluruh konten dalam game math ini dibuat dengan bantuan Gemini AI
+                        </p>
+                    </div>
+                </div>
+            `;
+            let footer = `<button onclick="closeModal()" class="btn-primary">Selesai & Keluar</button>`;
+            setModalContent(html, footer);
+        }
+
+        // Jalankan loading progress bar segera setelah DOM siap agar tidak terhambat oleh loading gambar eksternal
+        document.addEventListener('DOMContentLoaded', () => {
+            let progress = 0;
+            const bar = document.getElementById('loading-bar');
+            const text = document.getElementById('loading-text');
+            const btn = document.getElementById('start-btn');
+            
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    if (text) text.innerText = "Dunia Sihir Siap!";
+                    if (btn) btn.classList.remove('hidden');
+                }
+                if (bar) bar.style.width = progress + '%';
+                if (text && progress < 100) {
+                    text.innerText = `Membangkitkan Dunia Sihir... ${Math.floor(progress)}%`;
+                }
+            }, 100);
+
+            // Jalankan deteksi latar belakang secara asinkron
+            autoLoadOfflineBackground();
+        });
+    </script>
+</body>
+</html>
